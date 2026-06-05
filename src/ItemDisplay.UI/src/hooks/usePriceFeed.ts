@@ -40,6 +40,8 @@ export function usePriceFeed(publishIntervalMs: number) {
 
   const unSubscribePrices = useCallback(() => {
     pricingService.unsubscribe();    
+    lastUpdatedRef.current.clear();
+    setPrices({});
   }, [pricingService]);
 
   return {
