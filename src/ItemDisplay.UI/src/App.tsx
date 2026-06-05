@@ -2,6 +2,7 @@ import "./App.css";
 import { useItems } from "./hooks/useItems";
 import { usePriceFeed } from "./hooks/usePriceFeed";
 
+import { ItemRow } from "./components/ItemRow.tsx";
 
 function App() {
   const publishInterval =
@@ -37,28 +38,9 @@ function App() {
             </tr>
           </thead>
           <tbody>
-          {items.map((item) => {
-              const p = prices[item.id];
-              const change = p ? parseFloat(p.change) : 0;              
-              const dirClass = change > 0 ? "item-cell--up" : change < 0 ? "item-cell--down" : "";
-              const arrow = change > 0 ? "▲" : change < 0 ? "▼" : "";
-              return (
-                <tr key={item.id}>
-                  <td className="item-cell">{item.id}</td>
-                  <td className="item-cell">{item.name}</td>
-                  <td className={`item-cell ${dirClass}`}>
-                    {p ? (
-                      <span className="price-cell">
-                        <span className="price-cell-arrow">{arrow}</span>
-                        <span className="price-cell-value">{p.price.toFixed(3)}</span>
-                      </span>
-                    ) : "-"}
-                  </td>
-                  <td className="item-cell">{p ? new Date(p.asOf).toLocaleTimeString() : "-"}</td>
-                </tr>
-              );
-            })
-          }
+          {items.map((item) => (
+            <ItemRow key={item.id} item={item} price={prices[item.id]} />
+          ))}
           </tbody>
         </table>
       </main>
