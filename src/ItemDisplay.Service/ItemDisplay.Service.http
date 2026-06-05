@@ -1,0 +1,6 @@
+@ItemDisplay.Service_HostAddress = http://localhost:5079
+
+GET {{ItemDisplay.Service_HostAddress}}/api/items/
+Accept: application/json
+
+###
