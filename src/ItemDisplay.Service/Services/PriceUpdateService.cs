@@ -37,7 +37,7 @@ namespace ItemDisplay.Service.Services
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
             logger.LogInformation("Price update service started");
-            // Alaways runs, this is not ideal. 
+            // Always runs, this is not ideal. 
             // Should use signal mechanism based on number of connections open.
             // Start when more than 0 connections, stop when 0 connections.
             while (!stoppingToken.IsCancellationRequested)

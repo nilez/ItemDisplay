@@ -42,7 +42,7 @@ public class ItemPriceUpdateWebSocketHandler
                 if (result.MessageType == WebSocketMessageType.Text)
                 {
                     var messageText = Encoding.UTF8.GetString(buffer, 0, result.Count);
-                    await ProcessMessageAsync(connectionId, webSocket, messageText, cancellationToken);
+                    ProcessMessage(connectionId, webSocket, messageText);
                 }
             }
         }
@@ -70,7 +70,7 @@ public class ItemPriceUpdateWebSocketHandler
         }
     }
 
-    private async Task ProcessMessageAsync(string connectionId, WebSocket webSocket, string messageText, CancellationToken cancellationToken)
+    private void ProcessMessage(string connectionId, WebSocket webSocket, string messageText)
     {
         try
         {
@@ -80,10 +80,10 @@ public class ItemPriceUpdateWebSocketHandler
             switch (message.Type)
             {
                 case "SUBSCRIBE":
-                    await HandleSubscribeAsync(connectionId, webSocket, cancellationToken);
+                    HandleSubscribeAsync(connectionId, webSocket);
                     break;
                 case "UNSUBSCRIBE":
-                    await HandleUnsubscribeAsync(connectionId, cancellationToken);
+                    HandleUnsubscribeAsync(connectionId);
                     break;
                 default: break;
             }
@@ -91,15 +91,16 @@ public class ItemPriceUpdateWebSocketHandler
         }
         catch (JsonException ex)
         {
+            logger.LogError(ex, "Error parsing Json message");
         }
     }
 
-    private async Task HandleUnsubscribeAsync(string connectionId, CancellationToken cancellationToken)
+    private void HandleUnsubscribeAsync(string connectionId)
     {
         connectionManager.RemoveConnection(connectionId);
     }
 
-    private async Task HandleSubscribeAsync(string connectionId, WebSocket webSocket, CancellationToken cancellationToken)
+    private void HandleSubscribeAsync(string connectionId, WebSocket webSocket)
     {
         connectionManager.AddConnection(webSocket, connectionId);
     }
