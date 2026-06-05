@@ -1,46 +1,14 @@
 import "./App.css";
-import { useState, useRef, useEffect, useCallback } from "react";
 import { useItems } from "./hooks/useItems";
-import type { PriceUpdate } from "./types/types";
-import { usePricing } from "./context/PricingContext";
+import { usePriceFeed } from "./hooks/usePriceFeed";
+
 
 function App() {
   const publishInterval =
     parseInt(import.meta.env.VITE_PUBLISH_INTERVAL_MS) || 1000;
   const { items, loading, error } = useItems();
-  const pricingService = usePricing();
-  const lastUpdatedRef = useRef<Map<number, PriceUpdate>>(new Map());
-  const [prices, setPrices] = useState<Record<number, PriceUpdate>>({});
-
-  const handlePriceUpdate = useCallback((update: PriceUpdate[]) => {
-    for (const eachItemUpdate of update) {
-      lastUpdatedRef.current.set(eachItemUpdate.id, eachItemUpdate);
-    }
-  },[]);
-
-  useEffect(() => {
-    const id = setInterval(() => {
-      setPrices(prev => {
-        const next = { ...prev };
-        for (const [id, update] of lastUpdatedRef.current.entries()) {
-          const oldPrice = prev[id]?.price;
-          const change = oldPrice !== undefined ? update.price - oldPrice : update.price;
-          next[id] = {...update, change: change.toFixed(3)};
-        }
-        return next;
-      }); 
-    }, publishInterval);
-    return () => clearInterval(id);
-  }, [publishInterval]);
-
-  const subscribePrices = useCallback(() => {
-    //pricingService.connect(); 
-    pricingService.subscribe(handlePriceUpdate);
-  }, [pricingService, handlePriceUpdate]);
-
-  const unSubscribePrices = useCallback(() => {
-    pricingService.unsubscribe();    
-  }, [pricingService]);
+  const { prices, subscribePrices, unSubscribePrices } =
+    usePriceFeed(publishInterval);
 
   return (
     <div className="app">
